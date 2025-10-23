@@ -1,63 +1,128 @@
-yt_playlist_downloader_gui_archive_cookies.py
+YouTube Playlist Downloader (yt-dlp CLI)
 
-Description
------------
-A small Tkinter GUI wrapper around yt-dlp that downloads YouTube playlists or individual videos with convenient features:
+A simple and reliable command-line setup to download entire YouTube playlists with resume, skip, and archive functionality using yt-dlp.
 
-- Uses yt-dlp for robust downloading and metadata extraction.
-- Keeps a download-archive file so videos already downloaded (by ID) are skipped.
-- Downloads to a safe temporary folder named `yt_tmp_<uuid>` using a temp filename based on the video ID, then moves the completed file into a pretty final filename (playlist_index - title [id].ext).
-- Prefers a muxed 720p format ("best[height<=720]") to avoid issues with separate video/audio streams.
-- Optional `cookies.txt` support for age-restricted or account-only videos.
-- Multithreaded worker pool with per-video progress hooks and simple GUI logging.
+This guide explains how to:
+- Download playlists in the best quality (up to 720p)
+- Skip already downloaded videos automatically
+- Resume incomplete downloads
+- Start from any point in a playlist
+- Keep a persistent archive of downloaded videos
 
-Requirements
-------------
-- Python 3.7+
-- yt-dlp (install with `python -m pip install -U yt-dlp`)
-- Optional: ffmpeg in PATH for merging or some formats (recommended but not strictly required)
+------------------------------------------------------------
+REQUIREMENTS
+------------------------------------------------------------
+- Python 3.8+ (recommended: Python 3.10+)
+- yt-dlp (YouTube downloader tool)
+- FFmpeg (for merging video/audio and embedding thumbnails)
 
-Installation
-------------
-1. Ensure Python is installed and on PATH.
-2. Install yt-dlp:
+Install Dependencies:
+    python -m pip install -U yt-dlp
 
-   python -m pip install -U yt-dlp
+FFmpeg can be downloaded from: https://ffmpeg.org/download.html
 
-3. (Optional) Install ffmpeg and add it to your PATH for better format support.
+------------------------------------------------------------
+BASIC USAGE {BASH}
+------------------------------------------------------------
+Download an entire playlist at up to 720p quality:
 
-Usage
------
-Run the GUI script:
+    python -m yt_dlp -f "best[height<=720]" \
+    --no-overwrites \
+    --continue \
+    --ignore-errors \
+    --output "C:\Users\DELL\Downloads\Cyfri_Updraft\%(playlist_index)s - %(title)s.%(ext)s" \
+    "https://youtube.com/playlist?list=PL2-Nvp2Kn0FPH2xU3IbKrrkae-VVXs1vk"
 
-   python yt_playlist_downloader_gui_archive_cookies.py
+------------------------------------------------------------
+FLAG EXPLANATIONS
+------------------------------------------------------------
+- -f "best[height<=720]" : downloads best available video up to 720p.
+- --no-overwrites        : skips files that already exist.
+- --continue             : resumes incomplete downloads.
+- --ignore-errors        : skips problematic videos.
+- --output               : sets output folder and naming format.
 
-In the GUI:
-- Enter a YouTube playlist or video URL.
-- Choose an output folder (defaults to Downloads/YouTube).
-- Set an archive filename (relative to the output folder by default). The archive stores video IDs to avoid redownloading the same video.
-- (Optional) Choose a cookies file (cookies.txt) to access age-restricted or account-only content.
-- Configure workers (concurrent downloads) and per-video timeout.
-- Toggle Dry-run to only list planned filenames without downloading.
-- Click Start to begin.
+------------------------------------------------------------
+SKIP ALREADY DOWNLOADED VIDEOS
+------------------------------------------------------------
+The most reliable way to skip already downloaded videos is to use the --download-archive flag.
 
-Notes / Behavior
-----------------
-- The script prefers the format `best[height<=720]` to get a reliable muxed 720p file. You can modify the `PREFERRED_FORMAT` constant in the script if needed.
-- Downloads are first written into a temporary folder inside the output directory. Completed files are moved to their final pretty filenames.
-- The download archive file stores video IDs and prevents already-archived videos from being downloaded again.
-- GUI logging captures yt-dlp messages and simple progress updates.
+Example:
+    python -m yt_dlp -f "best[height<=720]" \
+    --no-overwrites \
+    --continue \
+    --ignore-errors \
+    --download-archive "C:\Users\DELL\Downloads\Cyfri_Updraft\archive.txt" \
+    --output "C:\Users\DELL\Downloads\Cyfri_Updraft\%(playlist_index)s - %(title)s.%(ext)s" \
+    "https://youtube.com/playlist?list=PL2-Nvp2Kn0FPH2xU3IbKrrkae-VVXs1vk"
 
-Troubleshooting
----------------
-- If you see a message that yt-dlp is missing, run `python -m pip install -U yt-dlp`.
-- If merging or some formats fail, ensure `ffmpeg` is installed and in your PATH.
-- On Windows, if file moves fail due to permission errors, the script attempts a copy fallback.
+------------------------------------------------------------
+START FROM A SPECIFIC VIDEO
+------------------------------------------------------------
+If you want to start from a specific point (e.g., video #16), use:
 
-License & Attribution
----------------------
-This is a lightweight personal utility script. Use it responsibly and follow YouTube's Terms of Service.
+    --playlist-start 16
 
-Contact / Improvements
-----------------------
-You can edit the script to tweak defaults (workers, timeout, preferred format) or add features like per-item retries, richer logging, or a saved settings file.
+Example:
+    python -m yt_dlp -f "best[height<=720]" \
+    --no-overwrites \
+    --continue \
+    --ignore-errors \
+    --playlist-start 16 \
+    --download-archive "C:\Users\DELL\Downloads\Cyfri_Updraft\archive.txt" \
+    --output "C:\Users\DELL\Downloads\Cyfri_Updraft\%(playlist_index)s - %(title)s.%(ext)s" \
+    "https://youtube.com/playlist?list=PL2-Nvp2Kn0FPH2xU3IbKrrkae-VVXs1vk"
+
+------------------------------------------------------------
+LIST PLAYLIST CONTENTS BEFORE DOWNLOADING
+------------------------------------------------------------
+To preview playlist videos (and their order):
+    python -m yt_dlp --flat-playlist "https://youtube.com/playlist?list=YOUR_PLAYLIST_ID"
+
+------------------------------------------------------------
+OUTPUT FORMAT
+------------------------------------------------------------
+Videos are saved as:
+    C:\Users\DELL\Downloads\Cyfri_Updraft\
+    ├── 001 - Introduction.mp4
+    ├── 002 - Getting Started.mp4
+    ├── 003 - Smart Contracts Basics.mp4
+    └── ...
+
+------------------------------------------------------------
+PRO TIPS
+------------------------------------------------------------
+- You can safely rerun the command anytime — yt-dlp will only download new or missing videos.
+- Combine --download-archive with --playlist-start for precise control.
+- Use quotes around paths if they contain spaces.
+
+------------------------------------------------------------
+OPTIONAL ENHANCEMENTS
+------------------------------------------------------------
+Embed thumbnails and metadata:
+    --embed-thumbnail --add-metadata
+
+Merge video/audio into MP4:
+    --merge-output-format mp4
+
+Use cookies for private or age-restricted videos:
+    --cookies "C:\path\to\cookies.txt"
+
+------------------------------------------------------------
+FULL EXAMPLE COMMAND
+------------------------------------------------------------
+    python -m yt_dlp -f "best[height<=720]" \
+    --no-overwrites \
+    --continue \
+    --ignore-errors \
+    --embed-thumbnail \
+    --add-metadata \
+    --merge-output-format mp4 \
+    --download-archive "C:\Users\DELL\Downloads\Cyfri_Updraft\archive.txt" \
+    --output "C:\Users\DELL\Downloads\Cyfri_Updraft\%(playlist_index)s - %(title)s.%(ext)s" \
+    "https://youtube.com/playlist?list=PL2-Nvp2Kn0FPH2xU3IbKrrkae-VVXs1vk"
+
+------------------------------------------------------------
+LICENSE
+------------------------------------------------------------
+This project uses yt-dlp, a fork of youtube-dl licensed under the Unlicense.
